@@ -1,10 +1,9 @@
 import Fastify from 'fastify';
 import app from './app';
+import { createGcpLoggerOptions } from './plugins/observability';
 
 const server = Fastify({
-  logger: {
-    level: process.env.LOG_LEVEL || 'info'
-  }
+  logger: createGcpLoggerOptions(process.env.LOG_LEVEL || 'info')
 });
 
 void server.register(app);
@@ -17,5 +16,19 @@ server.listen({ port, host }, (err, address) => {
     server.log.error(err);
     process.exit(1);
   }
-  server.log.info(`Server listening at ${address}`);
+  server.log.info({ event: 'server_started', port, host }, `Server listening at ${address}`);
 });
+
+const shutdown = async (signal: string) => {
+  server.log.info({ event: 'server_shutdown', signal }, `Received ${signal}, closing cleanly...`);
+  try {
+    await server.close();
+    process.exit(0);
+  } catch (err) {
+    server.log.error({ err }, 'Error during graceful shutdown');
+    process.exit(1);
+  }
+};
+
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
+process.on('SIGINT', () => void shutdown('SIGINT'));

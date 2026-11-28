@@ -84,7 +84,11 @@ interface DualEnvelope<T> {
 ### 3. Firebase App Check Authentication
 
 - Incoming requests to `/api/*` are validated via the App Check plugin.
-- **Rule**: The `/health` endpoint **must always bypass App Check validation** so Cloud Run health check and startup probes can verify service readiness without credentials.
+- **Rule**: Health checks (`/`, `/api/`) and `/documentation` **must always bypass App Check validation** so Cloud Run probes and Cloud Monitoring Uptime Checks verify readiness without credentials.
+- **Observability & Security Rules**:
+  - Emit GCP-formatted Pino logs (`severity`, `message`, `logging.googleapis.com/trace`) via `src/plugins/observability.ts`, redacting `x-firebase-appcheck` and `authorization` headers.
+  - Never expose raw `DB_HOST` cluster hostnames on `/` — output `'atlas-configured'` or `'local/in-memory'`.
+  - In `NODE_ENV=production`, never latch `mock-dev` fake data on transient Atlas connection errors.
 
 ---
 
@@ -94,8 +98,9 @@ interface DualEnvelope<T> {
 
 - Tests use `fastify.inject()` to simulate HTTP requests without binding to TCP network ports.
 - Prevents port collision and allows tests to run in parallel in $<1\text{s}$.
-- Current suite covers **24 unit tests** across:
-  - Health check & probe responses
+- Current suite covers **27 unit tests** across:
+  - Health check, cluster redaction & telemetry responses
+  - Observability logger `severity` & header redaction
   - Route validation & error handling
   - App Check token validation & rejection
   - MongoDB query helpers & pagination
@@ -108,7 +113,7 @@ Before pushing any commit, run:
 # 1. Typecheck
 npm run typecheck
 
-# 2. Unit Tests (All 24 tests must pass)
+# 2. Unit Tests (All 27 tests must pass)
 npm test
 ```
 

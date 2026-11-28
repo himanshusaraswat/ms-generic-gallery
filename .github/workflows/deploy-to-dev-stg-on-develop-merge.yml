@@ -1,10 +1,12 @@
-name: Deploy To Cloud Run On Merge To Develop
+name: Deploy To Cloud Run
 
 on:
   workflow_dispatch:
   push:
     branches:
       - develop
+    tags:
+      - 'v*'
     paths:
       - 'src/**'
       - 'Dockerfile'
@@ -123,7 +125,15 @@ jobs:
           docker build -t "$IMAGE_TAG" -t "$LATEST_TAG" .
           docker push "$IMAGE_TAG"
           docker push "$LATEST_TAG"
-          echo "DEPLOY_IMAGE=$IMAGE_TAG" >> $GITHUB_ENV
+
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            SEMVER_TAG="us-central1-docker.pkg.dev/${PROJECT_ID}/apps/${REPO_NAME}:${GITHUB_REF_NAME}"
+            docker tag "$IMAGE_TAG" "$SEMVER_TAG"
+            docker push "$SEMVER_TAG"
+            echo "DEPLOY_IMAGE=$SEMVER_TAG" >> "$GITHUB_ENV"
+          else
+            echo "DEPLOY_IMAGE=$IMAGE_TAG" >> "$GITHUB_ENV"
+          fi
 
       - id: deployCloudRun
         if: env.DEPLOY_ENABLED == 'true'

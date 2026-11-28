@@ -9,9 +9,9 @@ test('Swagger OpenAPI Documentation and Live Console', async (t) => {
     await app.close();
   });
 
-  await t.test('GET /documentation/static/index.html returns Swagger UI HTML page', async () => {
+  await t.test('GET /documentation returns Swagger UI HTML page', async () => {
     const res = await app.inject({
-      url: '/documentation/static/index.html',
+      url: '/documentation',
       method: 'GET'
     });
     assert.equal(res.statusCode, 200);

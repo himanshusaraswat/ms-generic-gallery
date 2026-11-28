@@ -139,7 +139,7 @@ ms-generic-gallery/
 │   ├── app.ts                  # Fastify application factory & plugin registration
 │   └── server.ts               # Standalone runtime entrypoint & graceful shutdown
 ├── test/
-│   ├── routes/                 # node:test unit & integration test suites (24 tests)
+│   ├── routes/                 # node:test unit & integration test suites (27 tests)
 │   └── helpers/                # Fastify test harness & mock database injection
 ├── .github/workflows/
 │   ├── ci.yml                  # PR quality gate (test, typecheck, lint, Docker dry-run)
@@ -288,7 +288,7 @@ Quality is enforced directly on the developer's workstation via `.husky/pre-comm
 
 1. **`lint-staged`**: Formats and lints staged TypeScript and JSON files with Prettier and ESLint.
 2. **`npm run typecheck`**: Runs `tsc --noEmit` to verify type safety across the entire codebase.
-3. **`npm run test`**: Runs the complete unit and route test suite (24 tests in <1s).
+3. **`npm run test`**: Runs the complete unit and route test suite (27 tests in <1s).
 
 If any type check, test, or linter check fails, the commit is aborted locally with actionable diagnostic feedback.
 
@@ -327,7 +327,7 @@ PORT=3000
 ### 3. Run Automated Tests
 
 ```bash
-# Unit Test Suite (Sub-second in-memory tests with node:test - 24 passed in <1s)
+# Unit Test Suite (Sub-second in-memory tests with node:test - 27 passed in <1s)
 npm test
 
 # Live Server Test Suite (End-to-end testing against active server and live MongoDB)

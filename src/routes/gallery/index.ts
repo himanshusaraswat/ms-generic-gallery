@@ -19,8 +19,6 @@ interface Records {
 }
 
 const gallery: FastifyPluginAsync = async (fastify: FastifyInstance): Promise<void> => {
-  fastify.register(require('fastify-pagination'));
-
   const typedFastify = fastify.withTypeProvider<ZodTypeProvider>();
 
   // 1. Get paginated items for any category (e.g. /gallery/nfl, /gallery/marvel)

@@ -9,7 +9,7 @@ export default fp(async (fastify) => {
       info: {
         title: 'Generic Gallery Microservice API',
         description:
-          'High-performance Fastify + Node 24 + MongoDB microservice for multimedia galleries, superhero archives, sports headshots, and guessing games.',
+          'High-performance Fastify 5 + Node 26 LTS + MongoDB microservice for multimedia galleries, superhero archives, sports headshots, and guessing games.',
         version: '1.0.0',
         contact: {
           name: 'Himanshu Saraswat',
